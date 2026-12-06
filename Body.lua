@@ -118,11 +118,11 @@ end)
 
 -- OPEN / CLOSE
 local toggle = Instance.new("TextButton")
-toggle.Size = UDim2.fromOffset(105, 42)
-toggle.Position = UDim2.new(0, 15, 0, 15)
-toggle.BackgroundColor3 = Color3.fromRGB(115, 55, 180)
+toggle.Size = UDim2.fromOffset(102, 42)
+toggle.Position = UDim2.new(0, 500, 0, -40)
+toggle.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 toggle.Text = "CLOSE"
-toggle.TextColor3 = Color3.new(1, 1, 1)
+toggle.TextColor3 = Color3.new(255, 255, 255)
 toggle.Font = Enum.Font.GothamBold
 toggle.TextSize = 15
 toggle.Parent = gui
