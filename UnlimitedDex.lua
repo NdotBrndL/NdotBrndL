@@ -2691,6 +2691,49 @@ return search]==]
 		autoUpdateSearch = Settings.Explorer.AutoUpdateSearch
 		
 		-- Fill in nodes
+		-- UnlimitedDex Server Bridge: imports names/hierarchy only from an
+		-- explicitly installed, owner-authorized server Script.
+		local function importServerScriptTree()
+			local ok, result = pcall(function()
+				local replicatedStorage = oldgame:GetService("ReplicatedStorage")
+				local bridge = replicatedStorage:WaitForChild("UnlimitedDexServerBridge", 5)
+				if not bridge or not bridge:IsA("RemoteFunction") then
+					return nil
+				end
+				return bridge:InvokeServer()
+			end)
+			if not ok or type(result) ~= "table" or result.ok ~= true or type(result.children) ~= "table" then
+				warn("[UnlimitedDex] Server Bridge unavailable or access denied. Install the companion server Script in your own experience.")
+				return
+			end
+
+			local virtualRoot = Instance.new("Folder")
+			virtualRoot.Name = "ServerScriptService [Server Bridge]"
+			virtualRoot:SetAttribute("UnlimitedDexServerBridge", true)
+			virtualRoot.Parent = game
+
+			local function build(parent, entries, depth)
+				if depth > 30 then return end
+				for _, entry in ipairs(entries) do
+					if type(entry) == "table" and type(entry.name) == "string"
+						and type(entry.className) == "string" then
+						local item = Instance.new("Folder")
+						local suffix = (entry.className == "Script" or entry.className == "ModuleScript")
+							and (" [" .. entry.className .. "]") or ""
+						item.Name = string.sub(entry.name, 1, 90) .. suffix
+						item:SetAttribute("ServerClassName", entry.className)
+						item:SetAttribute("ServerBridgeVirtual", true)
+						item.Parent = parent
+						if type(entry.children) == "table" then
+							build(item, entry.children, depth + 1)
+						end
+					end
+				end
+			end
+			build(virtualRoot, result.children, 0)
+		end
+		importServerScriptTree()
+
 		nodes[game] = {Obj = game}
 		expanded[nodes[game]] = true
 		
